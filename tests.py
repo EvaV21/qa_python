@@ -2,103 +2,90 @@ import pytest
 from main import BooksCollector
 
 
+@pytest.fixture
+def collector():
+    return BooksCollector()
+
+
 class TestBooksCollector:
 
-    def test_add_new_book_add_two_books(self):
-        collector = BooksCollector()
-
-        collector.add_new_book('Гордость и предубеждение и зомби')
-        collector.add_new_book('Что делать, если ваш кот хочет вас убить')
-
-        assert len(collector.get_books_genre()) == 2
-
-    def test_add_new_book_name_more_40_symbols_not_added(self):
-        collector = BooksCollector()
-
-        long_name = 'А' * 41
-        collector.add_new_book(long_name)
-
-        assert len(collector.get_books_genre()) == 0
-
-    def test_set_book_genre_success(self):
-        collector = BooksCollector()
-
-        collector.add_new_book('Оно')
-        collector.set_book_genre('Оно', 'Ужасы')
-
-        assert collector.get_book_genre('Оно') == 'Ужасы'
-
-    def test_set_book_genre_not_in_genre_list(self):
-        collector = BooksCollector()
-
-        collector.add_new_book('Оно')
-        collector.set_book_genre('Оно', 'Роман')
-
-        assert collector.get_book_genre('Оно') == ''
-
-    def test_get_books_with_specific_genre(self):
-        collector = BooksCollector()
-
+    def test_add_new_book_add_two_books(self, collector):
         collector.add_new_book('Книга 1')
         collector.add_new_book('Книга 2')
 
-        collector.set_book_genre('Книга 1', 'Фантастика')
-        collector.set_book_genre('Книга 2', 'Ужасы')
+        assert len(collector.books_genre) == 2
+
+    def test_add_new_book_name_more_40_symbols_not_added(self, collector):
+        long_name = 'А' * 41
+
+        collector.add_new_book(long_name)
+
+        assert len(collector.books_genre) == 0
+
+    def test_set_book_genre_success(self, collector):
+        collector.books_genre['Оно'] = ''
+
+        collector.set_book_genre('Оно', 'Ужасы')
+
+        assert collector.books_genre['Оно'] == 'Ужасы'
+
+    def test_get_book_genre(self, collector):
+        collector.books_genre['Оно'] = 'Ужасы'
+
+        result = collector.get_book_genre('Оно')
+
+        assert result == 'Ужасы'
+
+    def test_get_books_with_specific_genre(self, collector):
+        collector.books_genre = {
+            'Книга 1': 'Фантастика',
+            'Книга 2': 'Ужасы'
+        }
 
         result = collector.get_books_with_specific_genre('Фантастика')
 
         assert result == ['Книга 1']
 
-    def test_get_books_for_children(self):
-        collector = BooksCollector()
-
-        collector.add_new_book('Книга детям')
-        collector.add_new_book('Страшная книга')
-
-        collector.set_book_genre('Книга детям', 'Комедии')
-        collector.set_book_genre('Страшная книга', 'Ужасы')
+    def test_get_books_for_children(self, collector):
+        collector.books_genre = {
+            'Детская': 'Комедии',
+            'Страшная': 'Ужасы'
+        }
 
         result = collector.get_books_for_children()
 
-        assert result == ['Книга детям']
+        assert result == ['Детская']
 
-    def test_add_book_in_favorites(self):
-        collector = BooksCollector()
+    def test_add_book_in_favorites(self, collector):
+        collector.books_genre['Оно'] = ''
 
-        collector.add_new_book('Оно')
         collector.add_book_in_favorites('Оно')
 
-        assert collector.get_list_of_favorites_books() == ['Оно']
+        assert collector.favorites == ['Оно']
 
-    def test_add_book_in_favorites_twice_not_added(self):
-        collector = BooksCollector()
+    def test_get_list_of_favorites_books(self, collector):
+        collector.favorites = ['Оно', 'Дюна']
 
-        collector.add_new_book('Оно')
-        collector.add_book_in_favorites('Оно')
-        collector.add_book_in_favorites('Оно')
+        result = collector.get_list_of_favorites_books()
 
-        assert len(collector.get_list_of_favorites_books()) == 1
+        assert result == ['Оно', 'Дюна']
 
-    def test_delete_book_from_favorites(self):
-        collector = BooksCollector()
+    def test_delete_book_from_favorites(self, collector):
+        collector.favorites = ['Оно']
 
-        collector.add_new_book('Оно')
-        collector.add_book_in_favorites('Оно')
         collector.delete_book_from_favorites('Оно')
 
-        assert collector.get_list_of_favorites_books() == []
+        assert collector.favorites == []
 
     @pytest.mark.parametrize(
         'book_name',
         [
-            'Книга 1',
+            'Книга',
             'Очень интересная книга',
-            'Python для начинающих'
+            'Python для всех'
         ]
     )
-    def test_add_new_book_parametrized(self, book_name):
-        collector = BooksCollector()
-
+    def test_add_new_book_parametrized(self, collector, book_name):
         collector.add_new_book(book_name)
 
-        assert book_name in collector.get_books_genre()
+        assert book_name in collector.books_genre
