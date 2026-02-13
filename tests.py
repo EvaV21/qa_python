@@ -2,11 +2,6 @@ import pytest
 from main import BooksCollector
 
 
-@pytest.fixture
-def collector():
-    return BooksCollector()
-
-
 class TestBooksCollector:
 
     def test_add_new_book_add_two_books(self, collector):
@@ -35,6 +30,19 @@ class TestBooksCollector:
         result = collector.get_book_genre('Оно')
 
         assert result == 'Ужасы'
+
+    def test_get_books_genre(self, collector):
+        collector.books_genre = {
+            'Оно': 'Ужасы',
+            'Дюна': 'Фантастика'
+        }
+
+        result = collector.get_books_genre()
+
+        assert result == {
+            'Оно': 'Ужасы',
+            'Дюна': 'Фантастика'
+         }
 
     def test_get_books_with_specific_genre(self, collector):
         collector.books_genre = {
